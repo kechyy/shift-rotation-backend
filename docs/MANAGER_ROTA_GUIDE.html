@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Night Shift Rota - Manager Guide</title>
+<style>
+body{font-family:system-ui,sans-serif;line-height:1.55;max-width:820px;margin:0 auto;padding:24px;color:#0f172a}
+.banner{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:20px 24px;margin-bottom:24px}
+h1{margin:0 0 8px;font-size:1.75rem} .meta{color:#64748b;margin:0}
+h2{font-size:1.15rem;border-bottom:2px solid #1e40af;padding-bottom:4px;margin-top:2rem}
+h3{font-size:1rem;color:#334155;margin:1.1rem 0 0.4rem}
+table{width:100%;border-collapse:collapse;font-size:0.9rem;margin:12px 0}
+th,td{border:1px solid #e2e8f0;padding:8px;text-align:left;vertical-align:top} th{background:#f8fafc}
+pre{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;font-size:0.85rem;overflow-x:auto}
+.hint{background:#eff6ff;border:1px solid #bfdbfe;padding:12px;border-radius:8px;font-size:0.9rem;margin-bottom:20px}
+@media print{.hint{display:none}}
+</style></head><body>
+<div class="hint"><strong>Open in Safari/Chrome</strong> (not the .pdf tab in Cursor). Print to PDF: Cmd+P &rarr; Save as PDF.</div>
+<div class="banner">
+<h1>Night Shift Rota — Manager Guide</h1>
+<p class="meta">Shift Rotation App · Version 1.0<br>
+12-hour night (20:00–08:00) · 6 × 2-hour blocks · <strong>Any</strong> staff and residents</p>
+</div>
+<p>Rules apply to whoever is present and whichever residents need 1:1. Create staff, create resident, and login do not change this policy — only how people enter the system.</p>
+
+<h2>1. Purpose</h2>
+<p>Floor Lead generates a shift → each present staff member gets 1:1, floor watch, or break. Best-effort rota + warnings when stretched. Refuses only if HIGH-risk 1:1 cannot all be covered.</p>
+
+<h2>2. Who is who (roles)</h2>
+<table>
+<tr><th>Role</th><th>Meaning</th></tr>
+<tr><td>Floor Lead</td><td>Staff with lead flag — same ID; generate + own My duties</td></tr>
+<tr><td>Rotating staff</td><td>Everyone else present</td></tr>
+<tr><td>HIGH-risk resident</td><td>1:1 every block — never dropped</td></tr>
+<tr><td>MONITORED resident</td><td>1:1 if spare; else sensor-only + warning</td></tr>
+</table>
+
+<h2>3. Duty types</h2>
+<table>
+<tr><th>Duty</th><th>Meaning</th></tr>
+<tr><td>1:1</td><td>Dedicated to one resident</td></tr>
+<tr><td>Floor watch</td><td>Floor cover; can cover 1:1 during a break</td></tr>
+<tr><td>Break</td><td>1 hour off (night: start 00:00–03:00)</td></tr>
+</table>
+
+<h2>4. Three passes</h2>
+<pre>PASS 1 — Core rota (six 2h blocks): 1:1 + floor + resident rotation
+PASS 2 — Night breaks (00:00–04:00) with cover swaps
+PASS 3 — Warnings for manager review</pre>
+
+<h2>5. Six blocks</h2>
+<table>
+<tr><th>Block</th><th>Time</th><th>Notes</th></tr>
+<tr><td>1</td><td>20:00–22:00</td><td>Full duties</td></tr>
+<tr><td>2</td><td>22:00–00:00</td><td>Full duties</td></tr>
+<tr><td>3–4</td><td>00:00–04:00</td><td>Break window; may split blocks</td></tr>
+<tr><td>5–6</td><td>04:00–08:00</td><td>Full duties; handover</td></tr>
+</table>
+
+<h2>6. Every 2-hour block</h2>
+<ul>
+<li><strong>HIGH</strong> 1:1 always; <strong>MONITORED</strong> only if spare</li>
+<li>Reserve one floor slot when spare exists → max 1:1 = staff − 1</li>
+<li>Prefer non-leads; fairness over ~14 days; lead on floor when possible</li>
+<li>Different resident than previous block when possible</li>
+</ul>
+
+<h2>7. Staffing scenarios (any counts)</h2>
+<ul>
+<li><strong>Over-staffed:</strong> several on floor; lead usually floor; best breaks</li>
+<li><strong>Just enough:</strong> one floor + HIGH + some MONITORED; rest sensor-only</li>
+<li><strong>Short:</strong> HIGH only; MONITORED sensor-only; limited breaks</li>
+<li><strong>Critical:</strong> staff &lt; HIGH count → generate fails</li>
+<li><strong>No spare:</strong> all on 1:1; no floor; breaks unlikely</li>
+</ul>
+
+<h2>8. Floor Lead</h2>
+<table>
+<tr><th>Situation</th><th>Role</th></tr>
+<tr><td>Enough staff</td><td>Floor watch (default)</td></tr>
+<tr><td>Short staff</td><td>May take 1:1</td></tr>
+<tr><td>Breaks</td><td>1 hour like all staff</td></tr>
+<tr><td>My duties</td><td>Same logged-in ID — their timeline</td></tr>
+</table>
+
+<h2>9. Warnings</h2>
+<table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td>STAFFING_TIER_TIGHT</td><td>Tier 3 — floor fixed; breaks limited</td></tr>
+<tr><td>MONITORED_SENSOR_ONLY</td><td>Monitored on sensors only</td></tr>
+<tr><td>LEAD_ON_1TO1</td><td>Lead on 1:1 due to shortage</td></tr>
+<tr><td>LEAD_COVERS_1TO1</td><td>Lead covering during a break</td></tr>
+<tr><td>BREAKS_LIMITED_BY_FLOOR_COVERAGE</td><td>Breaks blocked to keep floor</td></tr>
+<tr><td>BREAKS_PARTIAL / SKIPPED</td><td>Not all breaks placed</td></tr>
+</table>
+
+<h2>10. Non-negotiable (refused)</h2>
+<p>Tier 1 Critical: staff &lt; HIGH count. Tier 2 Severe: spare == 0 (empty floor).</p>
+
+<h2>11. Sign-off</h2>
+<table>
+<tr><th>Role</th><th>Name</th><th>Date</th><th>Signature</th></tr>
+<tr><td>Home Manager</td><td></td><td></td><td></td></tr>
+<tr><td>Floor Lead</td><td></td><td></td><td></td></tr>
+</table>
+<p style="color:#64748b;font-size:0.85rem;margin-top:2rem">Technical reference: SHORTAGE_POLICY.md</p>
+</body></html>
