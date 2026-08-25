@@ -1,39 +1,36 @@
 # Railway deployment
 
+Uses **Dockerfile** (Railway auto-detects it).
+
 ## Required service settings
 
-1. **Root directory** — repo root (where `Procfile` and `requirements.txt` live).
-2. **Networking → Public URL** — do **not** pin target port to `8000`. Let Railway use `$PORT`.
+1. **Root directory** — repo root (where `Dockerfile` lives).
+2. **Networking → Public URL** — remove any fixed target port (`8000`). Railway must route to `$PORT`.
 3. **Variables**
-   - `JWT_SECRET` — set a long random string (required for production).
-   - `DATABASE_URL` — optional. If unset, uses SQLite on the container disk (ephemeral).
-   - If you added Railway Postgres, ensure `DATABASE_URL` is the **Postgres** plugin URL, not a stale value.
+   - `JWT_SECRET` — long random string (required).
+   - `DATABASE_URL` — optional. Unset = SQLite on container disk (ephemeral).
+   - **Deploy keeps failing?** Delete `DATABASE_URL` in Railway Variables and redeploy (broken Postgres URLs crash startup).
 
 ## After first successful deploy
 
-Seed demo staff (PIN `1234` for all):
+Railway Shell → seed demo staff (PIN `1234`):
 
 ```bash
 python scripts/seed_night_shift.py
 ```
 
-Run via Railway **Shell** or one-off command in the service.
-
 ## Verify
 
 ```bash
-curl https://YOUR-APP.up.railway.app/health
-curl https://YOUR-APP.up.railway.app/auth/staff
+curl https://shift-rotation-backend-production.up.railway.app/health
+curl https://shift-rotation-backend-production.up.railway.app/auth/staff
 ```
 
-## Deploy logs
-
-Look for:
+## Deploy logs should show
 
 ```
-shift-rotation-backend starting
 Bootstrapping database (dialect=...)
 API startup complete
 ```
 
-If deploy fails, check for `Database bootstrap failed` or `python: not found`.
+If build fails, open **Deployments → View logs** and paste the error.
