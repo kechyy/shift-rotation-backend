@@ -1,32 +1,33 @@
 # Railway deployment
 
-Uses **Dockerfile** (`railway.toml` sets `builder = "DOCKERFILE"`).
+## If you still get 502 — check these in the Railway dashboard
 
-## Checklist (do all of these)
+### 1. Clear custom Start Command (most common fix)
+**Settings → Deploy → Custom Start Command** must be **empty**.  
+If anything is set there (e.g. old `poetry run uvicorn...`), it **overrides** the Dockerfile and breaks the app.
 
-1. **GitHub repo** — `kechyy/shift-rotation-backend`, branch **`master`**
-2. **Variables** — set `JWT_SECRET`. **Delete `DATABASE_URL`** unless you use Railway Postgres.
-3. **Networking** — public domain must **not** use a fixed target port (remove `8000` if set)
-4. **Deploy settings** — clear any custom **Start Command** (Dockerfile entrypoint handles it)
+### 2. Branch
+**Settings → Source** → branch must be **`master`** (or `main` — both are pushed).
 
-## After deploy succeeds
+### 3. Root directory
+**Settings → Source → Root Directory** must be **empty** (repo root, where `Dockerfile` lives).
+
+### 4. Networking
+**Settings → Networking → Public domain** → remove fixed **Target Port** (do not use 8000).
+
+### 5. Variables
+- Set `JWT_SECRET`
+- **Delete `DATABASE_URL`** unless you use Railway Postgres
+
+### 6. Confirm Docker build
+Latest deploy log must show: **`Using detected Dockerfile!`**
+
+## Verify
 
 ```bash
 curl https://shift-rotation-backend-production.up.railway.app/health
-curl https://shift-rotation-backend-production.up.railway.app/ready
 ```
 
-Railway Shell → seed:
+Expected: `{"status":"ok","db_ready":true}`
 
-```bash
-python scripts/seed_night_shift.py
-```
-
-## Deploy logs should show
-
-```
-Starting uvicorn on 0.0.0.0:XXXX
-API listening — database bootstrap running in background
-```
-
-If build says **nixpacks** instead of **Docker**, the Dockerfile is not being used — check `railway.toml` is on `master`.
+Then seed in Railway Shell: `python scripts/seed_night_shift.py`

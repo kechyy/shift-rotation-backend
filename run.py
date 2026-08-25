@@ -1,0 +1,15 @@
+"""Production entrypoint — reads Railway PORT reliably."""
+
+import os
+
+import uvicorn
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "8000"))
+    print(f"Starting Shift Rotation API on 0.0.0.0:{port}", flush=True)
+    uvicorn.run(
+        "app.main:app",
+        host="0.0.0.0",
+        port=port,
+        log_level="info",
+    )
