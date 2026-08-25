@@ -1,27 +1,23 @@
 from contextlib import asynccontextmanager
-from pathlib import Path
+import logging
 
-from alembic import command
-from alembic.config import Config
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.config import settings
+from app.db_bootstrap import bootstrap_database
 from app.routes import auth_routes, resident_routes, rotation_routes, staff_routes
 from app.services.rotation_generator import InsufficientStaffingError
 
-
-def _run_migrations() -> None:
-    """Apply Alembic migrations on startup so production DB matches models."""
-    root = Path(__file__).resolve().parent.parent
-    cfg = Config(str(root / "alembic.ini"))
-    cfg.set_main_option("sqlalchemy.url", settings.database_url)
-    command.upgrade(cfg, "head")
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    _run_migrations()
+    try:
+        bootstrap_database()
+    except Exception:
+        logger.exception("Database bootstrap failed — API cannot start")
+        raise
     yield
 
 
