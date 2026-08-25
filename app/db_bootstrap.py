@@ -77,27 +77,31 @@ def bootstrap_database() -> None:
     from app.models.resident import Resident  # noqa: F401
     from app.models.staff import Staff  # noqa: F401
 
-    inspector = inspect(engine)
-    tables = set(inspector.get_table_names())
-
-    if not tables:
-        logger.info("Empty database — creating schema")
-        Base.metadata.create_all(bind=engine)
-        _stamp_alembic_head()
-        return
-
-    cfg = _alembic_config()
     try:
-        command.upgrade(cfg, "head")
-        logger.info("Alembic migrations applied")
-        return
-    except Exception as exc:
-        logger.warning(
-            "Alembic upgrade failed (%s); reconciling schema with create_all",
-            exc,
-        )
+        inspector = inspect(engine)
+        tables = set(inspector.get_table_names())
 
-    Base.metadata.create_all(bind=engine)
-    _add_missing_columns(engine)
-    _stamp_alembic_head()
-    logger.info("Database schema reconciled and stamped at %s", HEAD_REVISION)
+        if not tables:
+            logger.info("Empty database — creating schema")
+            Base.metadata.create_all(bind=engine)
+            _stamp_alembic_head()
+            return
+
+        cfg = _alembic_config()
+        try:
+            command.upgrade(cfg, "head")
+            logger.info("Alembic migrations applied")
+            return
+        except Exception as exc:
+            logger.warning(
+                "Alembic upgrade failed (%s); reconciling schema with create_all",
+                exc,
+            )
+
+        Base.metadata.create_all(bind=engine)
+        _add_missing_columns(engine)
+        _stamp_alembic_head()
+        logger.info("Database schema reconciled and stamped at %s", HEAD_REVISION)
+    except Exception as exc:
+        logger.exception("Database bootstrap failed: %s", exc)
+        raise
