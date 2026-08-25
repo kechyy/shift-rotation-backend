@@ -1,36 +1,32 @@
 # Railway deployment
 
-Uses **Dockerfile** (Railway auto-detects it).
+Uses **Dockerfile** (`railway.toml` sets `builder = "DOCKERFILE"`).
 
-## Required service settings
+## Checklist (do all of these)
 
-1. **Root directory** — repo root (where `Dockerfile` lives).
-2. **Networking → Public URL** — remove any fixed target port (`8000`). Railway must route to `$PORT`.
-3. **Variables**
-   - `JWT_SECRET` — long random string (required).
-   - `DATABASE_URL` — optional. Unset = SQLite on container disk (ephemeral).
-   - **Deploy keeps failing?** Delete `DATABASE_URL` in Railway Variables and redeploy (broken Postgres URLs crash startup).
+1. **GitHub repo** — `kechyy/shift-rotation-backend`, branch **`master`**
+2. **Variables** — set `JWT_SECRET`. **Delete `DATABASE_URL`** unless you use Railway Postgres.
+3. **Networking** — public domain must **not** use a fixed target port (remove `8000` if set)
+4. **Deploy settings** — clear any custom **Start Command** (Dockerfile entrypoint handles it)
 
-## After first successful deploy
+## After deploy succeeds
 
-Railway Shell → seed demo staff (PIN `1234`):
+```bash
+curl https://shift-rotation-backend-production.up.railway.app/health
+curl https://shift-rotation-backend-production.up.railway.app/ready
+```
+
+Railway Shell → seed:
 
 ```bash
 python scripts/seed_night_shift.py
 ```
 
-## Verify
-
-```bash
-curl https://shift-rotation-backend-production.up.railway.app/health
-curl https://shift-rotation-backend-production.up.railway.app/auth/staff
-```
-
 ## Deploy logs should show
 
 ```
-Bootstrapping database (dialect=...)
-API startup complete
+Starting uvicorn on 0.0.0.0:XXXX
+API listening — database bootstrap running in background
 ```
 
-If build fails, open **Deployments → View logs** and paste the error.
+If build says **nixpacks** instead of **Docker**, the Dockerfile is not being used — check `railway.toml` is on `master`.

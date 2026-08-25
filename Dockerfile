@@ -19,6 +19,5 @@ RUN chmod +x entrypoint.sh && mkdir -p /app/data
 ENV PYTHONUNBUFFERED=1
 ENV DATABASE_URL=sqlite:////app/data/shift_rotation.db
 
-EXPOSE 8000
-
+# Railway injects PORT at runtime — entrypoint.sh reads it
 ENTRYPOINT ["./entrypoint.sh"]

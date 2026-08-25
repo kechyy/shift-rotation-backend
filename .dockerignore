@@ -6,44 +6,5 @@ __pycache__/
 .env
 .pytest_cache/
 .mypy_cache/
-# Railway deployment
-
-Uses **Dockerfile** when present (recommended). Fallback: `Procfile` + `requirements.txt`.
-
-## Required service settings
-
-1. **Root directory** — repo root (where `Dockerfile` lives).
-2. **Networking → Public URL** — do **not** pin target port to `8000`. Let Railway use `$PORT`.
-3. **Variables**
-   - `JWT_SECRET` — set a long random string (required for production).
-   - `DATABASE_URL` — optional. If unset, uses SQLite on the container disk (ephemeral).
-   - **If deploy keeps failing:** remove `DATABASE_URL` temporarily and redeploy (rules out a broken Postgres URL).
-
-## After first successful deploy
-
-Seed demo staff (PIN `1234` for all) via Railway Shell:
-
-```bash
-python scripts/seed_night_shift.py
-```
-
-Note: seed script is not in the Docker image — run locally against production only if you expose shell, or add a one-off job. Actually scripts/ is in .dockerignore - seed won't be in container!
-
-I need to either:
-1. Include scripts/ in docker image
-2. Or document running seed differently
-
-Let me update .dockerignore to include scripts/seed_night_shift.py and app/demo_roster.py dependencies - seed needs scripts and demo_roster.
-
-Actually seed imports from app.demo_roster - that's in app/. Seed script is in scripts/ - excluded from docker.
-
-Fix .dockerignore - remove scripts/ or copy seed into dockerfile.
-
-```dockerfile
-COPY scripts/seed_night_shift.py scripts/
-COPY scripts/seed_night_shift.py ./scripts/
-```
-
-Or remove scripts from dockerignore.
-
-I'll remove scripts from dockerignore and add COPY scripts ./scripts to Dockerfile for seed capability.
+docs/
+tests/
