@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_staff, require_floor_lead
 from app.database import get_db
 from app.models.staff import Staff as StaffModel
+from app.repositories.resident_repository import ResidentRepository
 from app.schemas.resident import Resident, ResidentUpdate
 from app.services.resident_service import ResidentService
 
@@ -25,6 +26,8 @@ def create_resident(
     _: StaffModel = Depends(require_floor_lead),
 ):
     """Create resident — Floor Lead for now; Home Manager role later."""
+    if ResidentRepository(db).get_by_id(data.id) is not None:
+        raise HTTPException(status_code=409, detail=f"Resident id already exists: {data.id}")
     return ResidentService(db).create_resident(data)
 
 

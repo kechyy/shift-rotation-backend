@@ -9,7 +9,8 @@ from app.enums import ShiftType
 from app.models.staff import Staff as StaffModel
 from app.repositories.duty_block_repository import DutyBlockRepository
 from app.schemas.duty_block import DutyBlock
-from app.schemas.staff import Staff
+from app.repositories.staff_repository import StaffRepository
+from app.schemas.staff import Staff, StaffCreate
 from app.services.staff_service import StaffService
 
 router = APIRouter(prefix="/staff", tags=["staff"])
@@ -25,11 +26,13 @@ def list_staff(
 
 @router.post("", response_model=Staff, status_code=201)
 def create_staff(
-    data: Staff,
+    data: StaffCreate,
     db: Session = Depends(get_db),
     _: StaffModel = Depends(require_floor_lead),
 ):
     """Create staff — Floor Lead for now; Home Manager role later."""
+    if StaffRepository(db).get_by_id(data.id) is not None:
+        raise HTTPException(status_code=409, detail=f"Staff id already exists: {data.id}")
     return StaffService(db).create_staff(data)
 
 
