@@ -7,9 +7,16 @@ from app.config import settings
 
 _is_sqlite = settings.database_url.startswith("sqlite")
 
+_connect_args: dict = {}
+if _is_sqlite:
+    _connect_args["check_same_thread"] = False
+elif settings.database_url.startswith("postgresql"):
+    _connect_args["connect_timeout"] = 10
+
 engine = create_engine(
     settings.database_url,
-    connect_args={"check_same_thread": False} if _is_sqlite else {},
+    connect_args=_connect_args,
+    pool_pre_ping=True,
 )
 
 
@@ -20,6 +27,7 @@ if _is_sqlite:
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
