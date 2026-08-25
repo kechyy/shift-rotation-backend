@@ -2,7 +2,6 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# bcrypt needs a compiler on slim images
 RUN apt-get update \
     && apt-get install -y --no-install-recommends gcc libffi-dev \
     && rm -rf /var/lib/apt/lists/*
@@ -14,7 +13,12 @@ COPY alembic.ini .
 COPY alembic ./alembic
 COPY app ./app
 COPY scripts ./scripts
+COPY entrypoint.sh .
+RUN chmod +x entrypoint.sh && mkdir -p /app/data
 
 ENV PYTHONUNBUFFERED=1
+ENV DATABASE_URL=sqlite:////app/data/shift_rotation.db
 
-CMD ["sh", "-c", "python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+EXPOSE 8000
+
+ENTRYPOINT ["./entrypoint.sh"]
