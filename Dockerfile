@@ -15,6 +15,8 @@ COPY alembic ./alembic
 COPY app ./app
 COPY scripts ./scripts
 COPY run.py .
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
 
 ENV PYTHONUNBUFFERED=1
 ENV PORT=8080
@@ -22,4 +24,8 @@ ENV DATABASE_URL=sqlite:////app/data/shift_rotation.db
 
 EXPOSE 8080
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD python -c "import os,urllib.request; p=os.environ.get('PORT','8080'); urllib.request.urlopen(f'http://127.0.0.1:{p}/health')" || exit 1
+
+ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["python", "run.py"]

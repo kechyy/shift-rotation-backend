@@ -1,4 +1,23 @@
-# Fix Railway 502 (deploy OK but `x-railway-fallback: true`)
+# Fix Railway 502 / container exited
+
+## "Container is not running (status: exited)"
+
+The process **crashed on startup** (or never started). Open **Deployments → latest deploy → View logs** (runtime, not build).
+
+Common causes:
+
+| Log line | Fix |
+|---|---|
+| `poetry: not found` or `alembic upgrade` error | **Settings → Deploy → Custom Start Command** → **clear it** → Save. Use `python run.py` only. |
+| `invalid literal for int() with base 10: '$PORT'` | Same — remove start command that passes literal `$PORT` to uvicorn. `run.py` reads `PORT` from the environment. |
+| `Can't load plugin: sqlalchemy.dialects:postgres` | Railway Postgres URL uses `postgres://` — fixed in code; redeploy latest. Or remove broken `DATABASE_URL` to use SQLite. |
+| `FATAL: server failed to start` | Full traceback is printed above this line in logs — paste it for debugging. |
+
+This repo ships `railway.toml` with `builder = "DOCKERFILE"` and `startCommand = "python run.py"` so dashboard overrides are less likely to win.
+
+---
+
+## 502 (deploy OK but `x-railway-fallback: true`)
 
 The app is running but Railway's proxy is pointing at the **wrong port**.
 
