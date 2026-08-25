@@ -17,6 +17,9 @@ COPY scripts ./scripts
 COPY run.py .
 
 ENV PYTHONUNBUFFERED=1
+ENV PORT=8080
 ENV DATABASE_URL=sqlite:////app/data/shift_rotation.db
+
+EXPOSE 8080
 
 CMD ["python", "run.py"]
